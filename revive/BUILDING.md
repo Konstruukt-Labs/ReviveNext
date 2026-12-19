@@ -21,9 +21,12 @@ so the static-CRT triplet is the one consumed:
 
     vcpkg integrate install
     vcpkg install --triplet x64-windows-static detours openxr-loader
+    vcpkg install --triplet x86-windows-static detours openxr-loader
 
+The x86 triplet builds the 32-bit shims (`LibRevive32.dll`,
+`LibReviveXR32.dll`, `openvr_api32.dll`) that 32-bit games need.
 Ports installed for the default `x64-windows` triplet won't be found -
-the static triplet is required.
+the static triplets are required.
 
 ## Oculus SDK (`revive/Externals/LibOVR/`)
 

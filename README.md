@@ -98,7 +98,7 @@ committed need a one-time local setup; see
 - Meta's Oculus SDK → `revive/Externals/LibOVR/`
 - `detours` and `openxr-loader` from [vcpkg](https://vcpkg.io), resolved
   through its MSBuild integration (the projects use the
-  `x64-windows-static` triplet)
+  `x64-windows-static` and `x86-windows-static` triplets)
 
 Clone with submodules. A plain clone leaves `3rdparty/json` and the
 `revive/Externals/` submodules (openvr, microprofile, Vulkan-Headers)

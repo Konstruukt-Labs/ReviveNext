@@ -121,7 +121,19 @@ add_custom_target(revive_binaries
     COMMENT "Building ReviveInjector.exe/LibRevive64.dll/LibReviveXR64.dll/openvr_api64.dll from revive/ (see revive/BUILDING.md if this fails to find LibOVR/openxr)"
     VERBATIM
 )
-add_dependencies(${APP_NAME} revive_binaries)
+
+# 32-bit games (a minority of the Oculus Rift catalog) get the x86
+# builds of the same shims: the x64 injector rewrites each injected
+# xxx64.dll to xxx32.dll for an x86 target process. Built after the x64
+# pass because both write into revive/Release.
+add_custom_target(revive_binaries_x86
+    COMMAND "${MSBUILD_EXE}" "${REVIVE_DIR}/Revive.sln" /t:Revive /t:ReviveXR /t:openvr_api /p:Configuration=Release /p:Platform=x86 /m
+    WORKING_DIRECTORY "${REVIVE_DIR}"
+    COMMENT "Building LibRevive32.dll/LibReviveXR32.dll/openvr_api32.dll from revive/ for 32-bit games"
+    VERBATIM
+)
+add_dependencies(revive_binaries_x86 revive_binaries)
+add_dependencies(${APP_NAME} revive_binaries revive_binaries_x86)
 
 add_custom_command(TARGET ${APP_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${APP_NAME}>/Resources/Input"
@@ -137,7 +149,9 @@ add_custom_command(TARGET ${APP_NAME} POST_BUILD
         "${OPENVR_DIR}/bin/win64/openvr_api.dll"
         "${RESOURCES_DIR}"
 )
-foreach(revive_binary ReviveInjector.exe LibRevive64.dll LibReviveXR64.dll openvr_api64.dll)
+foreach(revive_binary ReviveInjector.exe
+        LibRevive64.dll LibReviveXR64.dll openvr_api64.dll
+        LibRevive32.dll LibReviveXR32.dll openvr_api32.dll)
     add_custom_command(TARGET ${APP_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${REVIVE_OUT_DIR}/${revive_binary}"
